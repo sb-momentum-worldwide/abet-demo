@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABET Credential Review Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFFDF7 100%);
+            min-height: 100vh;
+            color: #3d2817;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #FFB6C1 0%, #FFC0CB 100%);
+            color: #8B4513;
+            padding: 35px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            border: 4px solid #FF69B4;
+            box-shadow: 0 6px 12px rgba(255, 105, 180, 0.2);
+            transform: rotate(-1.5deg);
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            border: 2px dashed #FFB6C1;
+            border-radius: 14px;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .header h1 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 40px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(255, 105, 180, 0.3);
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+            font-style: italic;
+            font-weight: 600;
+        }
+
+        /* Form Styles */
+        .form-card {
+            background: #fffef9;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 3px solid #8B7355;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+            position: relative;
+            transform: rotate(-0.5deg);
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 2px dashed #D2B48C;
+            border-radius: 14px;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        .form-card h2 {
+            color: #8B4513;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 28px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px wavy #D2B48C;
+            text-decoration: underline wavy #FFD700;
+            text-underline-offset: 6px;
+        }
+
+        .section-title {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #654321;
+            margin: 25px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px dotted #8B7355;
+            position: relative;
+            padding-left: 28px;
+        }
+
+        .section-title::before {
+            content: '✏️';
+            position: absolute;
+            left: 0;
+            font-size: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            color: #4a3728;
+            margin-bottom: 8px;
+            font-style: italic;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #8B7355;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            transition: all 0.3s;
+            background: #fffdf7;
+            box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #FF69B4;
+            box-shadow: 0 0 12px rgba(255, 105, 180, 0.4);
+            transform: scale(1.02);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .required::after {
+            content: ' ✶';
+            color: #FF1744;
+            font-weight: bold;
+            margin-left: 3px;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #8B7355;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        .notice {
+            background: linear-gradient(135deg, #FFFACD 0%, #FFFFE0 100%);
+            border: 3px dashed #FFD700;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #8B6914;
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(255, 215, 0, 0.3);
+            transform: rotate(0.5deg);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            margin-right: 12px;
+            cursor: pointer;
+            accent-color: #FF69B4;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 700;
+            color: #4a3728;
+        }
+
+        .attestation-box {
+            background: linear-gradient(135deg, #FFF8DC 0%, #FFFACD 100%);
+            border-left: 5px solid #FF8C00;
+            border-top: 2px dashed #FFB6C1;
+            padding: 18px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 8px rgba(255, 140, 0, 0.15);
+            transform: rotate(0.2deg);
+        }
+
+        .attestation-box p {
+            font-size: 13px;
+            color: #654321;
+            line-height: 1.7;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .file-upload-box {
+            border: 3px dashed #FF69B4;
+            border-radius: 8px;
+            padding: 25px;
+            text-align: center;
+            background: linear-gradient(135deg, #FFF0F5 0%, #FFE4F0 100%);
+            cursor: pointer;
+            transition: all 0.3s;
+            transform: rotate(0.8deg);
+            box-shadow: 0 4px 10px rgba(255, 105, 180, 0.25);
+            position: relative;
+        }
+
+        .file-upload-box::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 2px dotted rgba(255, 105, 180, 0.3);
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        .file-upload-box:hover {
+            border-color: #FF1744;
+            background: linear-gradient(135deg, #FFE4F0 0%, #FFCCDD 100%);
+            transform: rotate(-0.5deg) scale(1.01);
+        }
+
+        .file-upload-box p {
+            color: #FF69B4;
+            margin: 6px 0;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #E0FFE0 0%, #F0FFF0 100%);
+            padding: 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-top: 12px;
+            border: 2px solid #27ae60;
+            box-shadow: 0 2px 8px rgba(39, 174, 96, 0.2);
+            transform: rotate(-0.3deg);
+        }
+
+        .file-remove-btn {
+            background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(255, 107, 107, 0.35);
+        }
+
+        .file-remove-btn:hover {
+            background: linear-gradient(135deg, #FF5252, #FF7C7C);
+            transform: scale(1.1);
+        }
+
+        /* Buttons */
+        button {
+            padding: 14px 28px;
+            border: 2px solid #8B4513;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            border: 1px dashed rgba(139, 69, 19, 0.2);
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            color: white;
+            box-shadow: 0 6px 12px rgba(255, 69, 147, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) rotate(-0.5deg);
+            box-shadow: 0 8px 16px rgba(255, 69, 147, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #FFE4B5, #FFDAB9);
+            color: #8B4513;
+            border: 2px solid #8B4513;
+            box-shadow: 0 2px 6px rgba(139, 69, 19, 0.15);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #FFD699, #FFCF9D);
+            transform: translateY(-2px) rotate(0.5deg);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #90EE90, #7CFC00);
+            color: #2d5016;
+            border: 2px solid #4a7c2c;
+            box-shadow: 0 6px 12px rgba(144, 238, 144, 0.4);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px) rotate(-0.5deg);
+            box-shadow: 0 8px 16px rgba(144, 238, 144, 0.6);
+        }
+
+        .form-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        /* Approval Message */
+        .approval-message {
+            background: linear-gradient(135deg, #90EE90, #7CFC00);
+            color: #2d5016;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 3px solid #4a7c2c;
+            box-shadow: 0 6px 12px rgba(144, 238, 144, 0.3);
+            transform: rotate(-1deg);
+        }
+
+        .approval-message h3 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .approval-message p {
+            font-size: 14px;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        /* Email Message */
+        .email-container {
+            background: #fffef9;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            max-width: 600px;
+            margin: 30px auto;
+            border: 3px solid #8B7355;
+            transform: rotate(-0.5deg);
+        }
+
+        .email-header {
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 3px dashed #FFD700;
+        }
+
+        .email-header h3 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 20px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .email-body {
+            padding: 30px 25px;
+            line-height: 1.8;
+            color: #4a3728;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .email-body p {
+            margin-bottom: 15px;
+        }
+
+        .email-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            color: white;
+            padding: 14px 32px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 700;
+            margin: 20px 0;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 6px 12px rgba(255, 69, 147, 0.4);
+            transition: all 0.3s;
+        }
+
+        .email-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(255, 69, 147, 0.6);
+        }
+
+        .email-footer {
+            background: #FFF8DC;
+            padding: 18px 25px;
+            text-align: center;
+            font-size: 12px;
+            color: #8B7355;
+            border-top: 2px dashed #D2B48C;
+            font-weight: 700;
+        }
+
+        /* Login Screen */
+        .login-container {
+            max-width: 450px;
+            margin: 40px auto;
+        }
+
+        .login-card {
+            background: #fffef9;
+            border-radius: 10px;
+            padding: 45px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            border: 3px solid #8B7355;
+            transform: rotate(0.5deg);
+        }
+
+        .login-card h2 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: #8B4513;
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-decoration: underline wavy #FF69B4;
+            text-underline-offset: 6px;
+        }
+
+        .login-card p {
+            color: #8B7355;
+            margin-bottom: 30px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .login-card .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .login-error {
+            background: linear-gradient(135deg, #FFB6C1, #FFC0CB);
+            color: #8B0000;
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            border: 2px solid #8B0000;
+            font-weight: 700;
+        }
+
+        /* Dashboard */
+        .dashboard-header {
+            background: linear-gradient(135deg, #87CEEB, #4169E1);
+            color: white;
+            padding: 30px 25px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 3px solid #1E90FF;
+            transform: rotate(-1deg);
+            box-shadow: 0 8px 16px rgba(65, 105, 225, 0.3);
+        }
+
+        .dashboard-header h1 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.25);
+        }
+
+        .user-info {
+            font-size: 13px;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .user-info p {
+            margin: 3px 0;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border: 2px solid white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        /* Status Card */
+        .status-card {
+            background: #fffef9;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            border: 3px solid #8B7355;
+        }
+
+        .status-card h3 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: #8B4513;
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .progress-step {
+            text-align: center;
+            flex: 1;
+        }
+
+        .progress-step-number {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFE4B5, #FFDAB9);
+            color: #8B4513;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            margin: 0 auto 12px;
+            border: 2px solid #8B4513;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+            font-size: 16px;
+        }
+
+        .progress-step.completed .progress-step-number {
+            background: linear-gradient(135deg, #90EE90, #7CFC00);
+            color: #2d5016;
+            border-color: #4a7c2c;
+        }
+
+        .progress-step-label {
+            font-size: 13px;
+            color: #8B7355;
+            font-weight: 700;
+        }
+
+        /* Payment Section */
+        .payment-card {
+            background: #fffef9;
+            border-radius: 10px;
+            padding: 35px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border: 3px solid #8B7355;
+            transform: rotate(-0.5deg);
+        }
+
+        .payment-card h2 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: #8B4513;
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-decoration: underline wavy #FFD700;
+            text-underline-offset: 6px;
+        }
+
+        .payment-amount {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 48px;
+            color: #FF69B4;
+            font-weight: 700;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(255, 105, 180, 0.25);
+        }
+
+        .payment-details {
+            background: linear-gradient(135deg, #FFF8DC 0%, #FFFACD 100%);
+            padding: 22px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: left;
+            border: 2px dashed #FFD700;
+            transform: rotate(0.3deg);
+        }
+
+        .payment-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dotted #8B7355;
+            font-weight: 700;
+            color: #4a3728;
+        }
+
+        .payment-detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .payment-detail-row.total {
+            font-weight: 900;
+            color: #FF69B4;
+            font-size: 16px;
+            padding-top: 14px;
+            border-top: 2px solid #8B7355;
+        }
+
+        .clover-section {
+            margin: 30px 0;
+            padding: 22px;
+            background: linear-gradient(135deg, #F0F8FF 0%, #E0F4FF 100%);
+            border-radius: 8px;
+            border: 3px dashed #4169E1;
+            transform: rotate(0.5deg);
+        }
+
+        .clover-section h3 {
+            color: #4a3728;
+            font-size: 14px;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+
+        .clover-iframe {
+            width: 100%;
+            height: 400px;
+            border: 2px solid #8B7355;
+            border-radius: 6px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8B7355;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        /* Success Page */
+        .success-container {
+            max-width: 600px;
+            margin: 40px auto;
+        }
+
+        .success-card {
+            background: #fffef9;
+            border-radius: 10px;
+            padding: 45px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            border: 3px solid #8B7355;
+            transform: rotate(-1deg);
+        }
+
+        .success-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: bounce 0.6s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .success-card h2 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: #27ae60;
+            font-size: 32px;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-decoration: underline wavy #90EE90;
+            text-underline-offset: 6px;
+        }
+
+        .success-card p {
+            color: #8B7355;
+            font-size: 14px;
+            margin-bottom: 12px;
+            line-height: 1.7;
+            font-weight: 700;
+        }
+
+        .success-details {
+            background: linear-gradient(135deg, #E0FFE0 0%, #F0FFF0 100%);
+            padding: 22px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: left;
+            font-size: 13px;
+            color: #2d5016;
+            border: 2px solid #27ae60;
+            font-weight: 700;
+            transform: rotate(-0.3deg);
+        }
+
+        .success-details p {
+            margin: 10px 0;
+        }
+
+        /* Salesforce List View Styling */
+        .sfdc-header {
+            background: linear-gradient(180deg, #0070D2 0%, #005CA3 100%);
+            color: white;
+            padding: 0;
+            margin-bottom: 20px;
+            border-radius: 0;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            transform: none;
+        }
+
+        .sfdc-header::before {
+            display: none;
+        }
+
+        .sfdc-header h1 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 28px;
+            margin: 0;
+            padding: 20px 25px;
+            font-weight: 700;
+            text-shadow: none;
+        }
+
+        .sfdc-header p {
+            display: none;
+        }
+
+        .sfdc-list-container {
+            background: white;
+            border: 1px solid #d8dce6;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .sfdc-list-header {
+            background: #f3f3f3;
+            border-bottom: 1px solid #d8dce6;
+            padding: 12px 20px;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1.5fr;
+            gap: 20px;
+            font-weight: 700;
+            font-size: 13px;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .sfdc-list-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1.5fr;
+            gap: 20px;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .sfdc-list-item:hover {
+            background: #f9f9fb;
+        }
+
+        .sfdc-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .sfdc-field-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .sfdc-field-value {
+            font-size: 13px;
+            color: #0070D2;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .sfdc-field-value.text {
+            color: #333;
+        }
+
+        .sfdc-field-value.file {
+            color: #555;
+            font-size: 12px;
+        }
+
+        .sfdc-status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sfdc-status-pending {
+            background: #FFF4E6;
+            color: #FF6B35;
+        }
+
+        .sfdc-toolbar {
+            padding: 12px 20px;
+            background: #f8f8fa;
+            border-bottom: 1px solid #d8dce6;
+            display: flex;
+            gap: 10px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .sfdc-action-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #d8dce6;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0070D2;
+            transition: all 0.2s;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sfdc-action-btn:hover {
+            background: #f0f0f0;
+            border-color: #0070D2;
+        }
+
+        .sfdc-approve-btn {
+            background: #0070D2;
+            color: white;
+            border-color: #0070D2;
+        }
+
+        .sfdc-approve-btn:hover {
+            background: #005CA3;
+            border-color: #005CA3;
+        }
+
+        .sfdc-detail-panel {
+            background: white;
+            border: 1px solid #d8dce6;
+            border-radius: 4px;
+            padding: 20px;
+            margin-top: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .sfdc-detail-section {
+            margin-bottom: 20px;
+        }
+
+        .sfdc-detail-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .sfdc-detail-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #0070D2;
+        }
+
+        .sfdc-detail-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 15px;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .sfdc-detail-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .sfdc-detail-label {
+            font-size: 12px;
+            color: #888;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sfdc-detail-value {
+            font-size: 13px;
+            color: #333;
+            word-break: break-word;
+        }
+
+        @media (max-width: 768px) {
+            .sfdc-list-header,
+            .sfdc-list-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .sfdc-detail-row {
+                grid-template-columns: 1fr;
+            }
+        }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .progress-steps {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .form-footer {
+                flex-direction: column;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .form-card h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+        <div id="public-form-view" class="view active">
+            <div class="header">
+                <h1>ABET Credential Review Application</h1>
+                <p>Recognition of Credential Review - Initial Registration</p>
+            </div>
+
+            <div class="form-card">
+                <h2>Application Registration Form</h2>
+                <p style="color: #7f8c8d; margin-bottom: 20px;">Start your credential review process. Complete this form to register your organization.</p>
+
+                <div class="notice">
+                    ℹ️ All fields marked with <span class="required"></span> are required
+                </div>
+
+                <!-- Section 1: Organization Details -->
+                <div class="section-title">1. Organization Details (Primary Provider)</div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="org-name" class="required">Organization Name</label>
+                        <input type="text" id="org-name" placeholder="Legal organization name">
+                    </div>
+                    <div class="form-group">
+                        <label for="org-address" class="required">Organization Address</label>
+                        <input type="text" id="org-address" placeholder="Street address">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="org-website">Organization Website</label>
+                        <input type="text" id="org-website" placeholder="https://example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="org-established" class="required">Month & Year Established</label>
+                        <input type="date" id="org-established">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="org-type" class="required">Type of Entity</label>
+                        <select id="org-type">
+                            <option value="">-- Select --</option>
+                            <option value="nonprofit">Non-Profit</option>
+                            <option value="forprofit">For-Profit</option>
+                            <option value="government">Government</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="org-jurisdiction" class="required">State/Province/Jurisdiction</label>
+                        <input type="text" id="org-jurisdiction" placeholder="e.g., California, Ontario">
+                    </div>
+                </div>
+
+                <!-- Point of Contact -->
+                <div class="section-title">Point of Contact</div>
+                <p style="color: #7f8c8d; font-size: 13px; margin-bottom: 15px;">This person will be created as an Experience Cloud user and will complete the full application.</p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contact-name" class="required">Contact Name</label>
+                        <input type="text" id="contact-name" placeholder="Full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="contact-title" class="required">Title</label>
+                        <input type="text" id="contact-title" placeholder="Job title">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contact-email" class="required">Email Address</label>
+                        <input type="email" id="contact-email" placeholder="email@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="contact-phone" class="required">Phone Number</label>
+                        <input type="text" id="contact-phone" placeholder="(555) 123-4567">
+                    </div>
+                </div>
+
+                <!-- Section 2: Attestations -->
+                <div class="section-title">2. Credential Schematic & Supporting Documentation</div>
+
+                <div class="form-group">
+                    <label for="credential-schematic" class="required">A Schematic of Your Credentials</label>
+                    <p style="color: #7f8c8d; font-size: 13px; margin-bottom: 12px;">Upload a document showing the structure, flow, and key components of your credential(s). This helps us understand how your credentials are designed.</p>
+                    
+                    <div class="file-upload-box" onclick="document.getElementById('credential-schematic').click()">
+                        <p style="margin: 0; font-size: 14px;">📁 <strong>Click to upload or drag and drop</strong></p>
+                        <p style="margin: 5px 0 0 0; font-size: 12px;">PDF, Image (JPG, PNG), or Document (DOC, DOCX) up to 10MB</p>
+                        <input type="file" id="credential-schematic" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onchange="handleSchematicUpload(event)" style="display: none;">
+                    </div>
+
+                    <div id="schematic-file-display" style="margin-top: 12px;"></div>
+                </div>
+
+                <div class="section-title" style="margin-top: 25px;">3. Required Attestations</div>
+
+                <div class="attestation-box">
+                    <p><strong>On-Going Concern Attestation</strong></p>
+                    <p>Based on all the information we have as of today, there is no substantial doubt that the organization(s) listed above will be able to meet our obligations, both contractual and financial, to both our creditors and learners over the next 24 months from the date of this application.</p>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="attestation-concern">
+                        <label for="attestation-concern">I acknowledge and attest to the above statement</label>
+                    </div>
+                </div>
+
+                <div class="attestation-box">
+                    <p><strong>Legal Attestation</strong></p>
+                    <p>The organization(s) listed above are not currently part of pending litigation, nor have we received any notification of intent to prosecute/sue regarding awarding certificates or credentials to learners.</p>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="attestation-legal">
+                        <label for="attestation-legal">I acknowledge and attest to the above statement</label>
+                    </div>
+                </div>
+
+                <div class="form-footer">
+                    <button class="btn-secondary" onclick="clearPublicForm()">Clear Form</button>
+                    <button class="btn-primary" onclick="submitPublicForm()">Submit Registration</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: APPROVAL IN PROGRESS -->
+        <!-- VIEW 2: APPROVAL IN PROGRESS - SALESFORCE LIST VIEW -->
+        <div id="approval-view" class="view">
+            <div class="sfdc-header">
+                <h1>ABET Credential Review Applications</h1>
+            </div>
+
+            <div class="container" style="max-width: 100%; padding: 0;">
+                
+                <!-- Salesforce Toolbar -->
+                <div class="sfdc-toolbar">
+                    <button class="sfdc-action-btn" onclick="openApplicationDetail()">View</button>
+                    <button class="sfdc-action-btn" onclick="refreshList()">Refresh</button>
+                    <button class="sfdc-approve-btn" onclick="simulateApproval()" style="margin-left: auto;">Approve & Create User</button>
+                </div>
+
+                <!-- Salesforce List View Table -->
+                <div class="sfdc-list-container">
+                    <div class="sfdc-list-header">
+                        <div>Application ID</div>
+                        <div>Organization</div>
+                        <div>Status</div>
+                    </div>
+
+                    <div class="sfdc-list-item">
+                        <div>
+                            <div class="sfdc-field-label">Application ID</div>
+                            <div class="sfdc-field-value">APP-0001</div>
+                        </div>
+                        <div>
+                            <div class="sfdc-field-label">Organization</div>
+                            <div class="sfdc-field-value text" id="list-org-name">-</div>
+                        </div>
+                        <div>
+                            <div class="sfdc-field-label">Status</div>
+                            <div><span class="sfdc-status-badge sfdc-status-pending">Pending Review</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detail Panel -->
+                <div class="sfdc-detail-panel">
+                    <div class="sfdc-detail-section">
+                        <div class="sfdc-detail-title">📋 Organization Information</div>
+                        <div class="sfdc-detail-row">
+                            <div class="sfdc-detail-label">Organization Name</div>
+                            <div class="sfdc-detail-value" id="detail-org-name">-</div>
+                        </div>
+                        <div class="sfdc-detail-row">
+                            <div class="sfdc-detail-label">Address</div>
+                            <div class="sfdc-detail-value" id="detail-org-address">-</div>
+                        </div>
+                        <div class="sfdc-detail-row">
+                            <div class="sfdc-detail-label">Website</div>
+                            <div class="sfdc-detail-value" id="detail-org-website">-</div>
+                        </div>
+                        <div class="sfdc-detail-row">
+                            <div class="sfdc-detail-label">Established Date</div>
+                            <div class="sfdc-detail-value" id="detail-org-established">-</div>
+                        </div>
+                        <div class="sfdc-detail-row">
+                            <div class="sfdc-detail-label">Entity Type</div>
+                            <div class="sfdc-detail-value" id="detail-org-type">-</div>
+                        </div>
+                        <div class="sfdc-detail-row">
+                            <div class="sfdc-detail-label">State/Jurisdiction</div>
+                            <div class="sfdc-detail-value" id="detail-org-jurisdiction">-</div>
+                        </div>
+                    </div>
+
+                    <div class="sfdc-detail-section">
+                        <div class="sfdc-detail-title">👤 Point of Contact</div>
+                        <div class="sfdc-detail-row">
+                            <div class="sfdc-detail-label">Contact Name</div>
+                            <div class="sfdc-detail-value" id="detail-contact-name">-</div>
+                        </div>
+                        <div class="sfdc-detail-row">
+                            <div class="sfdc-detail-label">Title</div>
+                            <div class="sfdc-detail-value" id="detail-contact-title">-</div>
+                        </div>
+                        <div class="sfdc-detail-row">
+                            <div class="sfdc-detail-label">Email</div>
+                            <div class="sfdc-detail-value" id="detail-contact-email">-</div>
+                        </div>
+                        <div class="sfdc-detail-row">
+                            <div class="sfdc-detail-label">Phone</div>
+                            <div class="sfdc-detail-value" id="detail-contact-phone">-</div>
+                        </div>
+                    </div>
+
+                    <div class="sfdc-detail-section">
+                        <div class="sfdc-detail-title">📄 Documents</div>
+                        <div class="sfdc-detail-row">
+                            <div class="sfdc-detail-label">Credential Schematic</div>
+                            <div class="sfdc-detail-value file" id="detail-schematic-file">-</div>
+                        </div>
+                    </div>
+
+                    <div class="sfdc-detail-section">
+                        <div class="sfdc-detail-title">✅ Attestations</div>
+                        <div class="sfdc-detail-row">
+                            <div class="sfdc-detail-label">On-Going Concern</div>
+                            <div class="sfdc-detail-value" id="detail-attestation-concern">Not Checked</div>
+                        </div>
+                        <div class="sfdc-detail-row">
+                            <div class="sfdc-detail-label">Legal Attestation</div>
+                            <div class="sfdc-detail-value" id="detail-attestation-legal">Not Checked</div>
+                        </div>
+                    </div>
+
+                    <div class="sfdc-detail-section">
+                        <div class="sfdc-detail-title">🔔 Next Steps</div>
+                        <div style="font-size: 13px; color: #333; line-height: 1.8;">
+                            <p style="margin-bottom: 8px;">✓ Create Experience Cloud user account for <strong id="next-contact-name">contact person</strong></p>
+                            <p style="margin-bottom: 8px;">✓ Send welcome email with login credentials</p>
+                            <p style="margin-bottom: 8px;">✓ User will complete credential details section</p>
+                            <p>✓ Process payment via Clover checkout</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: WELCOME EMAIL -->
+        <div id="email-view" class="view">
+            <div class="header">
+                <h1>Check Your Email</h1>
+                <p>Welcome Email Sent</p>
+            </div>
+
+            <div class="email-container">
+                <div class="email-header">
+                    <h3>Welcome to ABET Credential Review</h3>
+                    <p>Experience Cloud Portal</p>
+                </div>
+
+                <div class="email-body">
+                    <p>Dear <strong id="email-contact-name"></strong>,</p>
+
+                    <p>Your organization's credential review application has been approved! An Experience Cloud account has been created for you.</p>
+
+                    <p><strong>Account Details:</strong></p>
+                    <ul style="margin-left: 20px; margin-bottom: 15px;">
+                        <li>Username: <code id="email-username" style="background: #f0f0f0; padding: 2px 6px; border-radius: 3px;"></code></li>
+                        <li>Temporary Password: <code id="email-password" style="background: #f0f0f0; padding: 2px 6px; border-radius: 3px;"></code></li>
+                    </ul>
+
+                    <p>Click the button below to log in and complete your application:</p>
+
+                    <button class="email-button" onclick="goToLogin()">Access Your Account</button>
+
+                    <p style="color: #7f8c8d; font-size: 12px; margin-top: 20px;">If you did not request this account, please contact support.</p>
+                </div>
+
+                <div class="email-footer">
+                    <p>ABET Credential Review System | © 2025</p>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn-primary" onclick="goToLogin()" style="margin: 0 auto;">Continue to Login →</button>
+            </div>
+        </div>
+
+        <!-- VIEW 4: EXPERIENCE CLOUD LOGIN -->
+        <div id="login-view" class="view">
+            <div class="header">
+                <h1>ABET Experience Cloud Portal</h1>
+                <p>Credential Review Application System</p>
+            </div>
+
+            <div class="login-container">
+                <div class="login-card">
+                    <h2>Sign In</h2>
+                    <p>Access your credential review application</p>
+
+                    <div id="login-error" class="login-error" style="display: none;"></div>
+
+                    <div class="form-group">
+                        <label for="login-username">Username</label>
+                        <input type="text" id="login-username" placeholder="Enter your username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" placeholder="Enter your password">
+                    </div>
+
+                    <button class="btn-primary" onclick="performLogin()" style="width: 100%; margin-bottom: 15px;">Sign In</button>
+
+                    <p style="font-size: 13px; color: #7f8c8d;">Demo Credentials:</p>
+                    <p style="font-size: 12px; color: #7f8c8d; margin-bottom: 15px;"><code id="demo-username"></code> / <code id="demo-password"></code></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 5: DASHBOARD (Post-Login) -->
+        <div id="dashboard-view" class="view">
+            <div class="dashboard-header">
+                <div>
+                    <h1>My Application</h1>
+                </div>
+                <div style="text-align: right;">
+                    <div class="user-info">
+                        <p>Logged in as:</p>
+                        <p><strong id="dashboard-user-name"></strong></p>
+                        <p id="dashboard-user-email" style="font-size: 12px; opacity: 0.8;"></p>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h2>Application Status</h2>
+
+                <div class="progress-steps">
+                    <div class="progress-step completed">
+                        <div class="progress-step-number">✓</div>
+                        <div class="progress-step-label">Registration</div>
+                    </div>
+                    <div class="progress-step">
+                        <div class="progress-step-number">1</div>
+                        <div class="progress-step-label">Complete Application</div>
+                    </div>
+                    <div class="progress-step">
+                        <div class="progress-step-number">2</div>
+                        <div class="progress-step-label">Payment</div>
+                    </div>
+                </div>
+
+                <p style="color: #7f8c8d; text-align: center; margin: 20px 0;">You've successfully registered. Now complete your full application details.</p>
+
+                <button class="btn-primary" onclick="goToApplicationForm()" style="width: 100%;">Start Application →</button>
+            </div>
+
+            <div class="form-card">
+                <h3 style="color: #2c3e50; margin-bottom: 15px;">Organization Information (From Registration)</h3>
+                <div class="form-row">
+                    <div>
+                        <p style="font-size: 12px; color: #7f8c8d; text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Organization</p>
+                        <p id="dashboard-org-name" style="color: #2c3e50; font-weight: 500;"></p>
+                    </div>
+                    <div>
+                        <p style="font-size: 12px; color: #7f8c8d; text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Contact</p>
+                        <p id="dashboard-contact-name" style="color: #2c3e50; font-weight: 500;"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 6: FULL APPLICATION FORM -->
+        <div id="application-form-view" class="view">
+            <div class="dashboard-header">
+                <h1>Complete Your Application</h1>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="form-card">
+                <h2>Application Details</h2>
+
+                <div class="section-title">Credentials Requesting Recognition</div>
+                <p style="color: #7f8c8d; margin-bottom: 15px;">Add one or more credentials for review.</p>
+
+                <div id="credentials-list-container" style="margin-bottom: 20px;">
+                    <div style="text-align: center; padding: 30px; background: #f8f9fa; border-radius: 6px; color: #95a5a6;">
+                        <p>No credentials added yet</p>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-success" onclick="addNewCredential()" style="margin-bottom: 30px;">+ Add Credential</button>
+
+                <div id="credentials-summary-section" style="display: none;">
+                    <div class="section-title">Credentials Summary</div>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px; font-size: 13px;">
+                        <thead>
+                            <tr style="background: #2c3e50; color: white;">
+                                <th style="padding: 12px; text-align: left;">Credential Name</th>
+                                <th style="padding: 12px; text-align: left;">Launch Date</th>
+                                <th style="padding: 12px; text-align: left;">Enrolled</th>
+                                <th style="padding: 12px; text-align: left;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="credentials-table-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="form-footer">
+                    <button class="btn-secondary" onclick="goToDashboard()">← Back</button>
+                    <button class="btn-primary" onclick="submitApplication()">Continue to Payment →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 7: CLOVER PAYMENT CHECKOUT -->
+        <div id="payment-view" class="view">
+            <div class="dashboard-header">
+                <h1>Payment & Checkout</h1>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="payment-card">
+                <h2>Application Fee</h2>
+                <p style="color: #7f8c8d; margin-bottom: 20px;">Complete your payment to submit your application</p>
+
+                <div class="payment-amount">$500</div>
+
+                <div class="payment-details">
+                    <div class="payment-detail-row">
+                        <span>Application Fee</span>
+                        <span>$500.00</span>
+                    </div>
+                    <div class="payment-detail-row">
+                        <span>Tax</span>
+                        <span>$0.00</span>
+                    </div>
+                    <div class="payment-detail-row total">
+                        <span>Total Due</span>
+                        <span>$500.00</span>
+                    </div>
+                </div>
+
+                <div class="clover-section">
+                    <h3>💳 Enter Payment Information</h3>
+                    <div class="clover-iframe">
+                        <div style="text-align: center;">
+                            <p style="font-weight: 600; margin-bottom: 10px;">Clover Payment Form</p>
+                            <p style="font-size: 12px; margin-bottom: 15px;">(Simulated)</p>
+                            
+                            <div style="max-width: 400px;">
+                                <div class="form-group" style="margin-bottom: 15px;">
+                                    <input type="text" id="card-number" placeholder="Card Number" maxlength="19">
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                    <div class="form-group">
+                                        <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5">
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="text" id="card-cvc" placeholder="CVC" maxlength="3">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="processPayment()" style="width: 100%; padding: 15px; font-size: 16px; margin-top: 20px;">Complete Payment</button>
+
+                <p style="font-size: 12px; color: #7f8c8d; margin-top: 15px; text-align: center;">Use card: 4532 1111 1111 1111 | Any future date | Any CVC</p>
+            </div>
+        </div>
+
+        <!-- VIEW 8: SUCCESS PAGE -->
+        <div id="success-view" class="view">
+            <div class="header">
+                <h1>Application Complete</h1>
+                <p>Thank you for submitting your credential review application</p>
+            </div>
+
+            <div class="success-container">
+                <div class="success-card">
+                    <div class="success-icon">✓</div>
+                    <h2>Payment Received!</h2>
+                    <p>Your application has been successfully submitted and paid.</p>
+
+                    <div class="success-details">
+                        <p><strong>Organization:</strong> <span id="success-org-name"></span></p>
+                        <p><strong>Contact:</strong> <span id="success-contact-name"></span></p>
+                        <p><strong>Credentials Submitted:</strong> <span id="success-cred-count"></span></p>
+                        <p><strong>Amount Paid:</strong> $500.00</p>
+                        <p><strong>Transaction ID:</strong> <code id="success-transaction-id" style="background: #f0f0f0; padding: 2px 6px; border-radius: 3px;"></code></p>
+                    </div>
+
+                    <p style="color: #7f8c8d; margin-top: 20px;">A confirmation email has been sent to <strong id="success-email"></strong></p>
+
+                    <p style="color: #7f8c8d; font-size: 13px; margin-top: 15px;">Your application will be reviewed within 10-15 business days. You'll be able to track the status and communicate with reviewers in your Experience Cloud portal.</p>
+
+                    <div class="form-footer" style="justify-content: center; margin-top: 30px;">
+                        <button class="btn-secondary" onclick="returnToDashboard()">← Return to Dashboard</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let appState = {
+            publicFormData: {},
+            currentUser: null,
+            credentials: [],
+            credentialCounter: 0,
+            uploadedFile: null
+        };
+
+        // View Navigation
+        function showView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewName).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // FILE UPLOAD HANDLER
+        function handleSchematicUpload(event) {
+            const file = event.target.files[0];
+            
+            if (!file) return;
+
+            // Validate file type
+            const validTypes = ['application/pdf', 'image/jpeg', 'image/png', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+            const validExtensions = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
+            const fileExtension = file.name.split('.').pop().toLowerCase();
+
+            if (!validExtensions.includes(fileExtension)) {
+                alert('Invalid file type. Please upload PDF, Image (JPG, PNG), or Document (DOC, DOCX)');
+                return;
+            }
+
+            // Validate file size (10MB max)
+            const maxSize = 10 * 1024 * 1024;
+            if (file.size > maxSize) {
+                alert('File is too large. Maximum size is 10MB');
+                return;
+            }
+
+            // Store file reference
+            appState.uploadedFile = {
+                name: file.name,
+                size: (file.size / 1024).toFixed(2),
+                type: fileExtension.toUpperCase(),
+                uploadedAt: new Date().toLocaleString()
+            };
+
+            displayUploadedFile();
+        }
+
+        function displayUploadedFile() {
+            const container = document.getElementById('schematic-file-display');
+            
+            if (!appState.uploadedFile) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const file = appState.uploadedFile;
+            const html = `
+                <div class="file-item">
+                    <div>
+                        <strong>✓ ${file.name}</strong>
+                        <p style="margin: 4px 0 0 0; font-size: 11px; color: #555;">${file.size} KB • ${file.uploadedAt}</p>
+                    </div>
+                    <button type="button" class="file-remove-btn" onclick="removeFile()">Remove</button>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function removeFile() {
+            appState.uploadedFile = null;
+            displayUploadedFile();
+            document.getElementById('credential-schematic').value = '';
+        }
+        function clearPublicForm() {
+            document.querySelectorAll('#public-form-view input, #public-form-view select, #public-form-view textarea').forEach(el => {
+                if (el.type === 'checkbox') el.checked = false;
+                else el.value = '';
+            });
+            appState.uploadedFile = null;
+            displayUploadedFile();
+        }
+
+        // SALESFORCE LIST VIEW FUNCTIONS
+        function refreshList() {
+            // Reload the approval view with current data
+            if (appState.publicFormData && appState.publicFormData.orgName) {
+                document.getElementById('list-org-name').textContent = appState.publicFormData.orgName;
+                // Visual feedback
+                const btn = event.target;
+                btn.textContent = 'Refreshed ✓';
+                setTimeout(() => {
+                    btn.textContent = 'Refresh';
+                }, 2000);
+            }
+        }
+
+        function openApplicationDetail() {
+            // Scroll to detail panel or highlight it
+            const detailPanel = document.querySelector('.sfdc-detail-panel');
+            if (detailPanel) {
+                detailPanel.scrollIntoView({ behavior: 'smooth' });
+                detailPanel.style.boxShadow = '0 0 0 3px rgba(0, 112, 210, 0.3)';
+                setTimeout(() => {
+                    detailPanel.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+                }, 2000);
+            }
+        }
+
+        function submitPublicForm() {
+            const data = {
+                orgName: document.getElementById('org-name').value,
+                orgAddress: document.getElementById('org-address').value,
+                orgWebsite: document.getElementById('org-website').value,
+                orgEstablished: document.getElementById('org-established').value,
+                orgType: document.getElementById('org-type').value,
+                orgJurisdiction: document.getElementById('org-jurisdiction').value,
+                contactName: document.getElementById('contact-name').value,
+                contactTitle: document.getElementById('contact-title').value,
+                contactEmail: document.getElementById('contact-email').value,
+                contactPhone: document.getElementById('contact-phone').value,
+                attestationConcern: document.getElementById('attestation-concern').checked,
+                attestationLegal: document.getElementById('attestation-legal').checked,
+                schematicFile: appState.uploadedFile
+            };
+
+            // Validation
+            if (!data.orgName || !data.orgAddress || !data.orgEstablished || !data.orgType || !data.orgJurisdiction) {
+                alert('Please fill in all required organization fields');
+                return;
+            }
+            if (!data.contactName || !data.contactTitle || !data.contactEmail || !data.contactPhone) {
+                alert('Please fill in all required contact fields');
+                return;
+            }
+            if (!data.schematicFile) {
+                alert('Please upload a schematic of your credentials');
+                return;
+            }
+            if (!data.attestationConcern || !data.attestationLegal) {
+                alert('Please acknowledge both attestations');
+                return;
+            }
+
+            appState.publicFormData = data;
+            
+            // Populate Salesforce list view
+            document.getElementById('list-org-name').textContent = data.orgName;
+            document.getElementById('detail-org-name').textContent = data.orgName;
+            document.getElementById('detail-org-address').textContent = data.orgAddress;
+            document.getElementById('detail-org-website').textContent = data.orgWebsite || 'Not provided';
+            document.getElementById('detail-org-established').textContent = data.orgEstablished || 'Not provided';
+            document.getElementById('detail-org-type').textContent = data.orgType;
+            document.getElementById('detail-org-jurisdiction').textContent = data.orgJurisdiction;
+            
+            document.getElementById('detail-contact-name').textContent = data.contactName;
+            document.getElementById('detail-contact-title').textContent = data.contactTitle;
+            document.getElementById('detail-contact-email').textContent = data.contactEmail;
+            document.getElementById('detail-contact-phone').textContent = data.contactPhone;
+            
+            document.getElementById('detail-schematic-file').textContent = data.schematicFile.name + ' (' + data.schematicFile.size + ' KB)';
+            
+            document.getElementById('detail-attestation-concern').textContent = data.attestationConcern ? '✓ Acknowledged' : 'Not Acknowledged';
+            document.getElementById('detail-attestation-legal').textContent = data.attestationLegal ? '✓ Acknowledged' : 'Not Acknowledged';
+            
+            document.getElementById('next-contact-name').textContent = data.contactName;
+            
+            showView('approval-view');
+        }
+
+        // APPROVAL SIMULATION
+        function simulateApproval() {
+            const contactName = appState.publicFormData.contactName;
+            const contactEmail = appState.publicFormData.contactEmail;
+            // Create user credentials
+            const username = contactEmail.split('@')[0];
+            const password = 'ABET' + Math.random().toString(36).substr(2, 9).toUpperCase();
+
+            // Store current user
+            appState.currentUser = {
+                id: Date.now(),
+                username: username,
+                password: password,
+                email: contactEmail,
+                name: contactName,
+                orgName: appState.publicFormData.orgName,
+                createdDate: new Date().toLocaleDateString()
+            };
+
+            // Save to localStorage
+            localStorage.setItem('abet_users', JSON.stringify([appState.currentUser]));
+
+            // Populate email view
+            document.getElementById('email-contact-name').textContent = contactName;
+            document.getElementById('email-username').textContent = username;
+            document.getElementById('email-password').textContent = password;
+            document.getElementById('demo-username').textContent = username;
+            document.getElementById('demo-password').textContent = password;
+
+            showView('email-view');
+        }
+
+        // LOGIN FUNCTIONS
+        function goToLogin() {
+            showView('login-view');
+        }
+
+        function performLogin() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            const errorDiv = document.getElementById('login-error');
+
+            if (!username || !password) {
+                errorDiv.textContent = 'Please enter both username and password';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('abet_users') || '[]');
+            const user = users.find(u => u.username === username && u.password === password);
+
+            if (!user) {
+                errorDiv.textContent = 'Invalid username or password';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            errorDiv.style.display = 'none';
+            appState.currentUser = user;
+            goToDashboard();
+        }
+
+        // DASHBOARD
+        function goToDashboard() {
+            const user = appState.currentUser;
+            document.getElementById('dashboard-user-name').textContent = user.name;
+            document.getElementById('dashboard-user-email').textContent = user.email;
+            document.getElementById('dashboard-org-name').textContent = appState.publicFormData.orgName;
+            document.getElementById('dashboard-contact-name').textContent = user.name;
+
+            showView('dashboard-view');
+        }
+
+        // APPLICATION FORM
+        function goToApplicationForm() {
+            document.getElementById('credentials-list-container').innerHTML = '<div style="text-align: center; padding: 30px; background: #f8f9fa; border-radius: 6px; color: #95a5a6;"><p>No credentials added yet</p></div>';
+            appState.credentials = [];
+            appState.credentialCounter = 0;
+            showView('application-form-view');
+        }
+
+        function addNewCredential() {
+            const credId = appState.credentialCounter++;
+            const newCred = {
+                id: credId,
+                name: '',
+                offeror: '',
+                launchDate: '',
+                earned: '',
+                enrolled: '',
+                demographics: {}
+            };
+            appState.credentials.push(newCred);
+            renderCredentials();
+        }
+
+        function renderCredentials() {
+            const container = document.getElementById('credentials-list-container');
+            const summarySection = document.getElementById('credentials-summary-section');
+
+            if (appState.credentials.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 30px; background: #f8f9fa; border-radius: 6px; color: #95a5a6;"><p>No credentials added yet</p></div>';
+                summarySection.style.display = 'none';
+                return;
+            }
+
+            summarySection.style.display = 'block';
+            let html = '';
+
+            appState.credentials.forEach((cred, index) => {
+                html += `
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ecf0f1;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <h4 style="color: #2c3e50; margin: 0;">Credential ${index + 1}</h4>
+                            <button type="button" class="btn-secondary" onclick="deleteCredential(${cred.id})" style="padding: 6px 12px; font-size: 12px;">Delete</button>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cred-name-${cred.id}">Credential Name</label>
+                                <input type="text" id="cred-name-${cred.id}" value="${cred.name}" placeholder="e.g., Advanced Machine Learning" onchange="updateCredential(${cred.id}, 'name', this.value)">
+                            </div>
+                            <div class="form-group">
+                                <label for="cred-launch-${cred.id}">Launch Date</label>
+                                <input type="date" id="cred-launch-${cred.id}" value="${cred.launchDate}" onchange="updateCredential(${cred.id}, 'launchDate', this.value)">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cred-earned-${cred.id}">Total Earned</label>
+                                <input type="text" id="cred-earned-${cred.id}" value="${cred.earned}" placeholder="0" onchange="updateCredential(${cred.id}, 'earned', this.value)">
+                            </div>
+                            <div class="form-group">
+                                <label for="cred-enrolled-${cred.id}">Currently Enrolled</label>
+                                <input type="text" id="cred-enrolled-${cred.id}" value="${cred.enrolled}" placeholder="0" onchange="updateCredential(${cred.id}, 'enrolled', this.value)">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            updateCredentialsTable();
+        }
+
+        function updateCredential(credId, field, value) {
+            const cred = appState.credentials.find(c => c.id === credId);
+            if (cred) {
+                cred[field] = value;
+                updateCredentialsTable();
+            }
+        }
+
+        function deleteCredential(credId) {
+            if (confirm('Delete this credential?')) {
+                appState.credentials = appState.credentials.filter(c => c.id !== credId);
+                renderCredentials();
+            }
+        }
+
+        function updateCredentialsTable() {
+            const tableBody = document.getElementById('credentials-table-body');
+            let html = '';
+
+            appState.credentials.forEach(cred => {
+                html += `
+                    <tr style="border-bottom: 1px solid #ecf0f1;">
+                        <td style="padding: 12px;">${cred.name || 'Not filled'}</td>
+                        <td style="padding: 12px;">${cred.launchDate || 'Not filled'}</td>
+                        <td style="padding: 12px;">${cred.enrolled || '0'}</td>
+                        <td style="padding: 12px;"><button type="button" class="btn-secondary" onclick="deleteCredential(${cred.id})" style="padding: 6px 12px; font-size: 12px;">Remove</button></td>
+                    </tr>
+                `;
+            });
+
+            tableBody.innerHTML = html;
+        }
+
+        function submitApplication() {
+            if (appState.credentials.length === 0) {
+                alert('Please add at least one credential');
+                return;
+            }
+
+            let isValid = true;
+            appState.credentials.forEach((cred, index) => {
+                if (!cred.name || !cred.launchDate || !cred.enrolled) {
+                    alert(`Credential ${index + 1}: Please fill in required fields`);
+                    isValid = false;
+                }
+            });
+
+            if (isValid) {
+                goToPayment();
+            }
+        }
+
+        // PAYMENT FUNCTIONS
+        function goToPayment() {
+            showView('payment-view');
+        }
+
+        function processPayment() {
+            const cardNumber = document.getElementById('card-number').value;
+            const cardExpiry = document.getElementById('card-expiry').value;
+            const cardCvc = document.getElementById('card-cvc').value;
+
+            if (!cardNumber || !cardExpiry || !cardCvc) {
+                alert('Please enter all payment information');
+                return;
+            }
+
+            // Simulate payment processing
+            const transactionId = 'TXN' + Math.random().toString(36).substr(2, 12).toUpperCase();
+
+            // Populate success page
+            document.getElementById('success-org-name').textContent = appState.publicFormData.orgName;
+            document.getElementById('success-contact-name').textContent = appState.currentUser.name;
+            document.getElementById('success-email').textContent = appState.currentUser.email;
+            document.getElementById('success-cred-count').textContent = appState.credentials.length;
+            document.getElementById('success-transaction-id').textContent = transactionId;
+
+            showView('success-view');
+        }
+
+        // NAVIGATION
+        function goToDashboard() {
+            const user = appState.currentUser;
+            document.getElementById('dashboard-user-name').textContent = user.name;
+            document.getElementById('dashboard-user-email').textContent = user.email;
+            document.getElementById('dashboard-org-name').textContent = appState.publicFormData.orgName;
+            document.getElementById('dashboard-contact-name').textContent = user.name;
+            showView('dashboard-view');
+        }
+
+        function returnToDashboard() {
+            goToDashboard();
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to log out?')) {
+                appState.currentUser = null;
+                appState.credentials = [];
+                clearPublicForm();
+                showView('public-form-view');
+            }
+        }
+
+        // Initialize
+        showView('public-form-view');
+    </script>
+</body>
